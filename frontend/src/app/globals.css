@@ -1,0 +1,24 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* WHY A CUSTOM FOCUS RING (not Tailwind's default blue): the default
+   focus outline clashes visually against our dark "night" background and
+   is easy to lose. Keyboard accessibility should never be an afterthought
+   — every interactive element in this app must remain visibly focusable. */
+:focus-visible {
+  outline: 2px solid theme("colors.signal");
+  outline-offset: 2px;
+}
+
+/* WHY WE RESPECT prefers-reduced-motion GLOBALLY: the hero's "ping"
+   animation (see HeroSection.tsx) is a nice-to-have, not load-bearing
+   information. Users who've asked their OS to reduce motion should get
+   a static version, not a spinning/pulsing page. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

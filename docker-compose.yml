@@ -1,0 +1,42 @@
+# Spins up the two databases the backend needs, with credentials that match
+# backend/.env.example exactly. Nothing else required — no native installs.
+#
+#   docker compose up -d      # start both in the background
+#   docker compose down       # stop them
+#   docker compose down -v     # stop AND wipe all data
+services:
+  postgres:
+    image: postgres:16
+    container_name: geoquest-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: geoquest
+    ports:
+      - "5432:5432"
+    volumes:
+      - geoquest_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  mongo:
+    image: mongo:7
+    container_name: geoquest-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - geoquest_mongodata:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  geoquest_pgdata:
+  geoquest_mongodata:
